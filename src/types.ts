@@ -28,6 +28,29 @@ export interface RuleSet {
     processor?: ((input: any, context: Context) => any)
 }
 
+export interface CloudflareV4Config {
+    accountId: string
+    apiToken: string
+    useContentEndpoint?: boolean
+    useCrawlEndpoint?: boolean
+    waitForSelector?: string
+    waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2'
+    rejectRequestPattern?: string[]
+    crawlOptions?: {
+        maxPages?: number
+        maxDepth?: number
+        includeSelectors?: string[]
+        excludeSelectors?: string[]
+        includePatterns?: string[]
+        excludePatterns?: string[]
+        render?: boolean
+        modifiedSince?: string
+        maxAge?: number
+        outputFormat?: 'html' | 'markdown' | 'json'
+        discoverFrom?: 'sitemap' | 'links' | 'both'
+    }
+}
+
 export interface Options {
     maxRedirects?: number
     ua?: string
@@ -37,4 +60,5 @@ export interface Options {
     html?: string
     url?: string
     customRules?: Record<string, RuleSet>
+    cloudflareV4?: CloudflareV4Config
 }
