@@ -2,8 +2,10 @@ import got from 'got'
 import * as domino from 'domino'
 
 import { Options, Context, RuleSet, MetaData } from './types'
+import { fetchWithCloudflareV4 } from './cloudflare-crawl-layer-v4'
 
 export * from './types'
+export { CloudflareCrawlLayerV4, fetchWithCloudflareV4 } from './cloudflare-crawl-layer-v4'
 
 import { metaDataRules } from './rules'
 
@@ -82,15 +84,22 @@ const getMetaData = async function(input: string | Partial<Options>, inputOption
 
 	let html
 	if (!options.html) {
-		const response = await got(url, {
-			headers: {
-				'User-Agent': options.ua,
-				'Accept-Language': options.lang
-			},
-			timeout: options.timeout,
-			...(options.maxRedirects === 0 ? { followRedirect: false } : { maxRedirects: options.maxRedirects })
-		})
-		html = response.body
+		if (options.cloudflareV4) {
+			html = await fetchWithCloudflareV4(url, {
+				...options.cloudflareV4,
+				timeout: options.timeout
+			})
+		} else {
+			const response = await got(url, {
+				headers: {
+					'User-Agent': options.ua,
+					'Accept-Language': options.lang
+				},
+				timeout: options.timeout,
+				...(options.maxRedirects === 0 ? { followRedirect: false } : { maxRedirects: options.maxRedirects })
+			})
+			html = response.body
+		}
 	} else {
 		html = options.html
 	}
